@@ -166,6 +166,7 @@ class SecurityTest extends TestCase
 
     public function test_admin_must_set_up_and_pass_two_step_verification(): void
     {
+        config(['security.admin.mfa_required' => true]);
         $admin = $this->user('super_admin');
         $this->login($admin, ['remember' => 1])->assertRedirect('/admin');
         $this->assertFalse((bool) AuthSession::first()->remember);
