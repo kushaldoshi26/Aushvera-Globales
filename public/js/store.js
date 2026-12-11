@@ -12,8 +12,10 @@
   };
   const badge = () => {
     const count = read().reduce((n, i) => n + i.qty, 0);
-    const el = document.getElementById('cartCount');
-    if (el) { el.textContent = count; el.hidden = !count; }
+    document.querySelectorAll('#cartCount, [data-cart-badge]').forEach(el => {
+      el.textContent = count;
+      el.hidden = !count;
+    });
   };
   const setQty = (id, qty) => {
     const items = read();

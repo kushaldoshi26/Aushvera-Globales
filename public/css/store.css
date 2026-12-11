@@ -367,3 +367,42 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
 .chat-box form{display:flex;gap:8px;padding:10px;border-top:1px solid #ece5d8}
 .chat-box input{flex:1;min-width:0;padding:9px 12px;border:1px solid #d9d1c0;border-radius:8px;font:inherit}
 .chat-box form button{padding:0 14px;border:0;border-radius:8px;background:var(--gold,#B8964C);color:#fff;cursor:pointer}
+
+/* mobile app experience (phone-like bottom tab bar & touch polish) */
+.app-tabbar{display:none}
+@media (max-width:768px){
+  html{-webkit-tap-highlight-color:transparent}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .header{background:rgba(12,28,46,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 2px 14px rgba(0,0,0,.18)}
+  .btn,.card,.app-tabbar a,.icon{touch-action:manipulation}
+  .btn:active,.app-tabbar a:active{transform:scale(.96)}
+  .card:active{transform:scale(.985)}
+  .btn{min-height:44px;border-radius:10px}
+  .card{border-radius:14px}
+  .panel{border-radius:14px}
+  .app-tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
+    height:calc(64px + env(safe-area-inset-bottom,0px));
+    padding:6px 6px env(safe-area-inset-bottom,0px);
+    background:rgba(12,28,46,.95);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid rgba(217,189,124,.22);
+    box-shadow:0 -8px 28px rgba(0,0,0,.22);
+  }
+  .app-tabbar a{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    height:50px;text-decoration:none;color:rgba(255,255,255,.68);
+    font-size:.66rem;font-weight:500;letter-spacing:.04em;border-radius:12px;
+    transition:color .2s ease,background .2s ease,transform .15s ease;
+  }
+  .app-tabbar a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .app-tabbar a.is-active{color:var(--gold-light);background:rgba(217,189,124,.1)}
+  .app-tabbar a.is-active::before{content:"";position:absolute;top:-6px;width:24px;height:2.5px;border-radius:2px;background:var(--gold-light)}
+  .app-tabbar .tab-icon{position:relative;display:inline-flex}
+  .app-tabbar .badge{top:-6px;right:-10px;min-width:16px;height:16px;font-size:.62rem}
+  .chat-fab{right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:48px;height:48px}
+  .chat-box{right:14px;bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .footer{padding-bottom:32px}
+}
