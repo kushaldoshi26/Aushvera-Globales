@@ -154,7 +154,7 @@ table.mini tr:last-child td { border-bottom:none; }
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ asset('vendor/chart.umd.js') }}"></script>
 <script>
 const token = (localStorage.getItem('admin_token') || localStorage.getItem('auth_token'));
 const authHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
