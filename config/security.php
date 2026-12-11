@@ -14,7 +14,8 @@ return [
         'idle_minutes' => (int) env('ADMIN_SESSION_IDLE_MINUTES', 15),
         'absolute_minutes' => (int) env('ADMIN_SESSION_ABSOLUTE_MINUTES', 240),
         'max_sessions' => (int) env('ADMIN_MAX_SESSIONS', 1),
-        'mfa_required' => (bool) env('ADMIN_MFA_REQUIRED', true),
+        // Can only be switched off when APP_ENV=local (your own computer). On a live server it is always on.
+        'mfa_required' => env('APP_ENV') === 'local' ? (bool) env('ADMIN_MFA_REQUIRED', true) : true,
         'login_attempts_per_minute' => 3,
     ],
     // Minutes a password confirmation stays valid for sensitive admin actions.
