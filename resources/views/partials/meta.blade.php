@@ -31,3 +31,16 @@
 
 <!-- Structured Data -->
 @yield('structured_data')
+
+@if($gaId = config('services.analytics.google_id'))
+@if(preg_match('/^(G|UA|AW|DC)-[A-Z0-9-]+$/i', $gaId))
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', @json($gaId));
+</script>
+@endif
+@endif

@@ -62,4 +62,8 @@ return [
         'redirect' => env('FACEBOOK_REDIRECT_URI', env('APP_URL') . '/auth/facebook/callback'),
     ],
 
+    'analytics' => [
+        'google_id' => env('GOOGLE_ANALYTICS_ID'),
+    ],
+
 ];
