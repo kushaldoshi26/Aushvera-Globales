@@ -19,6 +19,44 @@ Route::get('/privacy', [WebController::class, 'privacy'])->name('privacy');
 Route::get('/contact', [WebController::class, 'contact'])->name('contact');
 Route::post('/contact', [WebController::class, 'contactPost'])->name('contact.post')->middleware('throttle:6,1');
 
+// Dynamic XML sitemap for Google Search Console
+Route::get('/sitemap.xml', function () {
+    $pages = [
+        ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
+        ['loc' => route('products'), 'priority' => '0.9', 'changefreq' => 'daily'],
+        ['loc' => route('about'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => route('philosophy'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => route('ritual'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => route('contact'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+        ['loc' => route('terms'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+        ['loc' => route('privacy'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+    ];
+
+    $products = \App\Models\Product::where('is_active', true)->orderBy('id')->get(['id', 'updated_at']);
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+    foreach ($pages as $p) {
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>'.e($p['loc'])."</loc>\n";
+        $xml .= '    <changefreq>'.$p['changefreq']."</changefreq>\n";
+        $xml .= '    <priority>'.$p['priority']."</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    foreach ($products as $product) {
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>'.e(route('product', ['id' => $product->id]))."</loc>\n";
+        if ($product->updated_at) {
+            $xml .= '    <lastmod>'.$product->updated_at->toAtomString()."</lastmod>\n";
+        }
+        $xml .= "    <changefreq>weekly</changefreq>\n";
+        $xml .= "    <priority>0.8</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
+
 // ─── Shop ─────────────────────────────────────────────────────────────────────
 Route::get('/products', [WebController::class, 'products'])->name('products');
 Route::get('/product', [WebController::class, 'product'])->name('product');

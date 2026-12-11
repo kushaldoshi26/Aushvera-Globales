@@ -181,7 +181,6 @@
     if (slides.length < 2) return;
 
     var index = 0, timer = null, paused = false;
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function show(n) {
         index = (n + slides.length) % slides.length;
@@ -206,7 +205,7 @@
 
     function schedule() {
         clearTimeout(timer);
-        if (paused || reduceMotion || document.hidden) return;
+        if (paused || document.hidden) return;
         timer = setTimeout(function () { show(index + 1); schedule(); }, delay());
     }
 

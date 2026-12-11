@@ -6,11 +6,14 @@
 <title>@yield('title', 'AUSHVERA — Wellness, Refined by Nature')</title>
 <meta name="title" content="@yield('title', 'AUSHVERA — Wellness, Refined by Nature')">
 <meta name="description" content="@yield('description', 'Premium Ayurvedic wellness products rooted in ancient botanical wisdom.')">
-<meta name="keywords" content="ayurveda, wellness, ayurvedic products, herbal medicine, holistic health, botanicals">
-<meta name="author" content="Aushvera">
+<meta name="keywords" content="@yield('keywords', 'aushvera, ashvattha, ayurveda, botanical wellness, ayurvedic products, herbal tea, holistic health, natural wellness india')">
+<meta name="robots" content="@yield('robots', 'index, follow')">
+<meta name="author" content="AUSHVERA">
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website">
+<meta property="og:type" content="@yield('og_type', 'website')">
+<meta property="og:site_name" content="AUSHVERA">
+<meta property="og:locale" content="en_IN">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:title" content="@yield('title', 'AUSHVERA — Wellness, Refined by Nature')">
 <meta property="og:description" content="@yield('description', 'Premium Ayurvedic wellness products rooted in ancient botanical wisdom.')">
@@ -30,6 +33,28 @@
 <link rel="icon" type="image/webp" href="{{ asset('img/logo.webp') }}">
 
 <!-- Structured Data -->
+@php
+    $orgSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => 'AUSHVERA',
+        'url' => url('/'),
+        'logo' => asset('img/logo.webp'),
+    ];
+    $siteSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => 'AUSHVERA',
+        'url' => url('/'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => route('products') . '?search={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($siteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @yield('structured_data')
 
 @if($gaId = config('services.analytics.google_id'))

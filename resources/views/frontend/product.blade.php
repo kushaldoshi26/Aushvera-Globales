@@ -2,6 +2,35 @@
 @section('title', $product->name . ' — AUSHVERA')
 @section('description', Str::limit($product->description, 150))
 @section('og_image', $product->image_url)
+@section('og_type', 'product')
+
+@section('structured_data')
+@php
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => trim(strip_tags((string) $product->description)),
+        'image' => [$product->image_url],
+        'brand' => ['@type' => 'Brand', 'name' => 'AUSHVERA'],
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => url()->current(),
+            'priceCurrency' => 'INR',
+            'price' => number_format((float) $product->price, 2, '.', ''),
+            'availability' => $product->isOutOfStock() ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        ],
+    ];
+    if ($reviews->isNotEmpty()) {
+        $productSchema['aggregateRating'] = [
+            '@type' => 'AggregateRating',
+            'ratingValue' => round((float) $reviews->avg('rating'), 1),
+            'reviewCount' => $reviews->count(),
+        ];
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endsection
 
 @section('content')
 @php
