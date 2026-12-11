@@ -163,6 +163,45 @@
     try { sessionStorage.removeItem('av_coupon'); } catch (e) {}
   }
 
+  // Scroll reveal animations across frontend pages.
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll([
+    'main .section .split > *',
+    'main .section .pillar',
+    'main .section .purity > div',
+    'main .section .card',
+    'main .section .ritual-step',
+    'main .section .center > h2',
+    'main .section .center > .rule',
+    'main .section .center > p',
+    'main .ritual-row .split > *',
+    'main .panel',
+    '.footer-top',
+    '.footer-columns > *'
+  ].join(','));
+
+  if (!reduceMotion && targets.length && 'IntersectionObserver' in window) {
+    const groups = new Map();
+    targets.forEach(el => {
+      if (el.closest('.hero, .banner-carousel, .auth-card')) return;
+      el.classList.add('reveal');
+      const parent = el.parentElement;
+      const idx = groups.get(parent) || 0;
+      if (idx > 0 && idx <= 4) el.dataset.delay = String(idx);
+      groups.set(parent, idx + 1);
+    });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
+
   window.addEventListener('storage', () => { badge(); refresh(); });
   badge();
   refresh();
