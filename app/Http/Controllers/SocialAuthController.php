@@ -14,8 +14,10 @@ use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 /**
- * Google / Facebook sign-in. Accounts are matched on the provider's user id, never silently
- * on email, and signing in this way can never grant an admin role.
+ * Google / Facebook sign-in. Accounts are matched on the provider's user id. The only email match
+ * allowed is Google with a verified address onto an existing account whose email is already
+ * verified (Google vouches for that mailbox). Signing in this way never grants a role: an admin
+ * keeps their role and still has to pass the normal two-step check.
  */
 class SocialAuthController extends Controller
 {
@@ -87,11 +89,12 @@ class SocialAuthController extends Controller
             if (!$email || ($provider === 'google' && !$verified)) {
                 return redirect()->route('login')->with('error', "$name did not share a verified email address. Please sign up with email instead.");
             }
-            if (User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            $existing = User::whereRaw('LOWER(email) = ?', [$email])->first();
+            if ($existing && !($provider === 'google' && $verified && $existing->hasVerifiedEmail())) {
                 return redirect()->route('login')->with('error', "An account with this email already exists. Sign in with your password, then connect $name under Security.");
             }
 
-            $user = DB::transaction(function () use ($social, $email, $verified, $provider, $id) {
+            $user = $existing ?: DB::transaction(function () use ($social, $email, $verified, $provider, $id) {
                 $user = User::create(['name' => $social->getName() ?: Str::before($email, '@'), 'email' => $email, 'password' => Str::random(48), 'role' => 'user', 'is_active' => true]);
                 if ($verified) {
                     $user->markEmailAsVerified();
@@ -104,6 +107,11 @@ class SocialAuthController extends Controller
 
         if ($user->is_active === false) {
             return redirect()->route('login')->with('error', 'This account is deactivated.');
+        }
+
+        if (!$account && !$user->socialAccounts()->where('provider', $provider)->exists()) {
+            SocialAccount::updateOrCreate(['user_id' => $user->id, 'provider' => $provider], ['provider_id' => $id]);
+            Security::record('social_linked', "$name connected by sign-in", $user);
         }
 
         Auth::login($user);

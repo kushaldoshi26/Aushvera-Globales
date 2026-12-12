@@ -7,6 +7,9 @@
     <div class="account-main">
         <h1>Profile Overview</h1>
         <p class="sub">Manage your personal information and preferences</p>
+        @if(auth()->user()->isStaff())
+            <a class="admin-banner" href="{{ route('admin.dashboard') }}"><span><strong>{{ auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Admin' }}</strong> — open the store dashboard</span><span aria-hidden="true">→</span></a>
+        @endif
         @include('partials.errors')
         <div class="two" style="align-items:start">
             <form class="panel" method="post" action="{{ route('account.update') }}">

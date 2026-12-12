@@ -446,3 +446,9 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
   .footer-bottom{padding-top:20px;font-size:.75rem;line-height:1.7;letter-spacing:.03em}
   .footer-bottom a{display:inline-block;padding:0 4px}
 }
+
+/* admin shortcut on the account page */
+.account-side a.is-admin{background:#0B1C2D;color:#F7F4EE;border-left-color:#B8964C;margin-bottom:6px}
+.account-side a.is-admin:hover{background:#13304a}
+.admin-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 24px;padding:14px 18px;border:1px solid #B8964C;border-radius:10px;background:rgba(184,150,76,.1);color:#0B1C2D;text-decoration:none}
+.admin-banner:hover{background:rgba(184,150,76,.2)}

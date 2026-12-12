@@ -259,17 +259,44 @@ class SecurityTest extends TestCase
         Socialite::swap($factory);
     }
 
-    public function test_google_never_takes_over_an_existing_account(): void
+    public function test_google_links_only_a_verified_email_to_a_verified_account(): void
     {
-        $user = $this->user('user', ['email' => 'owner@example.com']);
+        // An account whose email was never verified (could be pre-registered by someone else) is not taken over.
+        $user = $this->user('user', ['email' => 'owner@example.com', 'email_verified_at' => null]);
         $this->google(['sub' => '1', 'email' => 'owner@example.com', 'email_verified' => true]);
         $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHas('error');
         $this->assertGuest();
         $this->assertSame(0, SocialAccount::count());
 
-        SocialAccount::create(['user_id' => $user->id, 'provider' => 'google', 'provider_id' => '1']);
+        // Google saying the email is not verified never links.
+        $user->markEmailAsVerified();
+        $this->google(['sub' => '1', 'email' => 'owner@example.com', 'email_verified' => false]);
+        $this->get('/auth/google/callback')->assertRedirect('/login');
+        $this->assertSame(0, SocialAccount::count());
+
+        // Verified on both sides: linked, role untouched.
+        $this->google(['sub' => '1', 'email' => 'owner@example.com', 'email_verified' => true]);
         $this->get('/auth/google/callback')->assertRedirect('/profile');
         $this->assertAuthenticatedAs($user);
+        $this->assertSame(1, SocialAccount::where('user_id', $user->id)->count());
+        $this->assertSame('user', $user->fresh()->role);
+    }
+
+    public function test_google_login_takes_an_admin_to_the_dashboard_without_changing_the_role(): void
+    {
+        $admin = $this->user('super_admin', ['email' => 'owner@example.com']);
+        $admin->markEmailAsVerified();
+        $this->google(['sub' => '9', 'email' => 'owner@example.com', 'email_verified' => true]);
+        $this->get('/auth/google/callback')->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
+        $this->assertSame('super_admin', $admin->fresh()->role);
+
+        // With two-step on (the default) the admin is sent to set it up first; locally it can be off.
+        $this->get('/profile')->assertRedirect();
+        config(['security.admin.mfa_required' => false]);
+        $this->get('/profile')->assertOk()->assertSee('Admin Dashboard');
+        auth()->logout();
+        $this->actingAs($this->user())->get('/profile')->assertOk()->assertDontSee('Admin Dashboard');
     }
 
     public function test_google_sign_up_is_always_a_customer_and_needs_a_verified_email(): void
