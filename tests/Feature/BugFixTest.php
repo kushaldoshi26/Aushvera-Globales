@@ -266,4 +266,22 @@ class BugFixTest extends TestCase
         $this->actingAs($this->admin('staff', 'admin'))->post('/admin/social-posts', ['platform' => 'facebook', 'title' => 'x', 'content' => 'y'])->assertRedirect();
         $this->assertSame(1, \App\Models\AiCampaign::count());
     }
+
+    public function test_search_treats_wildcards_and_injection_text_as_plain_text(): void
+    {
+        $p = $this->product(['name' => 'Zephyr Leaf']);
+        $link = 'product?id=' . $p->id;
+
+        $this->get('/products?search=' . urlencode('%'))->assertOk()->assertDontSee($link, false);
+        $this->get('/products?search=' . urlencode("x' OR '1'='1"))->assertOk()->assertDontSee($link, false);
+        $this->get('/products?search=zephyr')->assertOk()->assertSee($link, false);
+        $this->get('/product?id=' . urlencode("1' OR '1'='1"))->assertOk();
+    }
+
+    public function test_json_ld_cannot_be_broken_out_of_by_a_product_name(): void
+    {
+        $p = $this->product(['name' => 'Tea </script><script>alert(1)</script>']);
+
+        $this->get('/product?id=' . $p->id)->assertOk()->assertDontSee('</script><script>alert(1)', false);
+    }
 }

@@ -79,8 +79,8 @@ class WebController extends Controller
         $query = Product::active()->with('category');
 
         if ($request->filled('search')) {
-            $term = '%' . mb_strtolower(trim((string) $request->query('search'))) . '%';
-            $query->whereRaw('LOWER(name) LIKE ?', [$term]);
+            $term = '%' . addcslashes(mb_strtolower(trim((string) $request->query('search'))), '%_\\') . '%';
+            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$term]);
         }
         if ($request->filled('category')) {
             $query->where('category_id', (int) $request->query('category'));
