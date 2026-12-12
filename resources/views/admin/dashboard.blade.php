@@ -58,11 +58,69 @@ table.mini tr:last-child td { border-bottom:none; }
 .qa-btn { padding:9px 18px;border-radius:8px;border:1px solid #e9ecef;background:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:#374151;display:flex;align-items:center;gap:7px; }
 .qa-btn:hover { background:#fafafa;border-color:#c9a96e;color:#c9a96e; }
 
+
+/* At a glance (server-rendered) */
+.glance{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.glance .g{background:#0c1c2e;color:#fff;border-radius:14px;padding:18px 20px}
+.glance .g small{display:block;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#c9a96e;margin-bottom:6px}
+.glance .g b{font-size:24px;font-weight:700}
+.glance .g em{display:block;font-style:normal;font-size:12px;margin-top:4px;color:#9fb0c3}
+.glance .g em.up{color:#6ee7a8}.glance .g em.down{color:#fca5a5}
+.panel-row{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:20px}
+.attn li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:#374151}
+.attn li:last-child{border-bottom:none}.attn ul{margin:0;padding:0}
+.attn a{color:#c9a96e;text-decoration:none;font-weight:500}
+.attn .n{font-weight:700;color:#111827}.attn .warn .n{color:#b45309}
+.me-line{font-size:12px;color:#6b7280;margin-top:12px;line-height:1.7}
+@media(max-width:900px){.glance{grid-template-columns:1fr 1fr}.panel-row{grid-template-columns:1fr}}
+@media(max-width:480px){.glance{grid-template-columns:1fr}}
 </style>
 @endpush
 
 @section('content')
 <div class="dash-wrap">
+
+  {{-- At a glance: rendered on the server, so it shows even if the charts cannot load --}}
+  @php
+      $delta = $summary['revenue_prev_30d'] > 0 ? round(($summary['revenue_30d'] - $summary['revenue_prev_30d']) / $summary['revenue_prev_30d'] * 100) : null;
+  @endphp
+  <div class="glance">
+    <div class="g"><small>Revenue today</small><b>₹{{ number_format($summary['revenue_today'], 0) }}</b><em>paid orders only</em></div>
+    <div class="g"><small>Last 30 days</small><b>₹{{ number_format($summary['revenue_30d'], 0) }}</b>
+      <em class="{{ $delta === null ? '' : ($delta >= 0 ? 'up' : 'down') }}">{{ $delta === null ? 'no earlier period to compare' : (($delta >= 0 ? '▲ ' : '▼ ') . abs($delta) . '% vs previous 30 days') }}</em></div>
+    <div class="g"><small>Orders today</small><b>{{ $summary['orders_today'] }}</b><em>{{ $attention['pending_orders'] }} waiting to be processed</em></div>
+    <div class="g"><small>New customers</small><b>{{ $summary['customers_7d'] }}</b><em>in the last 7 days</em></div>
+  </div>
+
+  <div class="panel-row">
+    <div class="table-card attn">
+      <h3>Needs attention</h3>
+      <ul>
+        <li class="{{ $attention['pending_orders'] ? 'warn' : '' }}"><span><span class="n">{{ $attention['pending_orders'] }}</span> pending {{ $attention['pending_orders'] === 1 ? 'order' : 'orders' }}</span><a href="{{ url('/admin/orders') }}">Open →</a></li>
+        <li class="{{ $attention['unapproved_reviews'] ? 'warn' : '' }}"><span><span class="n">{{ $attention['unapproved_reviews'] }}</span> {{ $attention['unapproved_reviews'] === 1 ? 'review' : 'reviews' }} waiting for approval</span><a href="{{ url('/admin/reviews') }}">Review →</a></li>
+        @forelse($attention['low_stock'] as $p)
+          <li class="warn"><span>Low stock: {{ $p->name }} (<span class="n">{{ $p->stock }}</span> left)</span><a href="{{ url('/admin/products') }}">Restock →</a></li>
+        @empty
+          <li><span>No products are running low.</span></li>
+        @endforelse
+      </ul>
+    </div>
+    <div class="table-card">
+      <h3>Latest orders <a href="{{ url('/admin/orders') }}">View all →</a></h3>
+      <table class="mini">
+        <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        @forelse($recentOrders as $o)
+          <tr><td>{{ $o->id }}</td><td>{{ $o->user->name ?? $o->ship_name ?? 'Guest' }}</td><td>₹{{ number_format($o->total_amount, 0) }}</td><td><span class="badge-sm badge-{{ $o->status }}">{{ ucfirst($o->status) }}</span></td></tr>
+        @empty
+          <tr><td colspan="4">No orders yet.</td></tr>
+        @endforelse
+        </tbody>
+      </table>
+      <p class="me-line">Signed in as <strong>{{ $me->email }}</strong> · {{ str_replace('_', ' ', $me->role) }}<br>
+        Two-step sign-in: {{ $me->two_factor_enabled ? 'on' : 'not set up' }}        · <a href="{{ route('security') }}" style="color:#c9a96e">Security settings</a></p>
+    </div>
+  </div>
 
   {{-- Quick Actions --}}
   <div class="quick-acts">

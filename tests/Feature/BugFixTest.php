@@ -284,4 +284,28 @@ class BugFixTest extends TestCase
 
         $this->get('/product?id=' . $p->id)->assertOk()->assertDontSee('</script><script>alert(1)', false);
     }
+
+    public function test_admin_pages_send_guests_to_the_team_sign_in(): void
+    {
+        $this->get('/admin')->assertRedirect(route('admin.login'));
+        $this->get('/admin/login')->assertOk()->assertSee('Team Sign In')->assertSee('Continue with Google');
+    }
+
+    public function test_signed_in_staff_skip_the_team_sign_in_and_see_the_dashboard_summary(): void
+    {
+        config(['security.mfa_required' => false, 'security.admin.mfa_required' => false]);
+        $admin = $this->admin();
+        $p = $this->product(['name' => 'Low Leaf', 'stock' => 1, 'low_stock_threshold' => 5]);
+
+        $this->actingAs($admin)->get('/admin/login')->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Needs attention')->assertSee('Low stock: Low Leaf', false);
+    }
+
+    public function test_customers_are_sent_to_their_account_not_the_dashboard(): void
+    {
+        $user = User::create(['name' => 'Cust', 'email' => 'c' . uniqid() . '@example.com', 'password' => 'secret123', 'role' => 'user', 'is_active' => true]);
+
+        $this->actingAs($user)->get('/admin/login')->assertRedirect(route('account'));
+        $this->actingAs($user)->get('/admin')->assertForbidden();
+    }
 }

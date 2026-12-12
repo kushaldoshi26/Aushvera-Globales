@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ContactMail;
 
@@ -131,7 +132,30 @@ class WebController extends Controller
 
     public function adminDashboard()
     {
-        return view('admin.dashboard');
+        $paid = fn () => Order::where('payment_status', 'paid');
+        $today = now()->startOfDay();
+
+        $summary = [
+            'revenue_today' => (float) $paid()->where('created_at', '>=', $today)->sum('total_amount'),
+            'revenue_30d' => (float) $paid()->where('created_at', '>=', now()->subDays(30))->sum('total_amount'),
+            'revenue_prev_30d' => (float) $paid()->whereBetween('created_at', [now()->subDays(60), now()->subDays(30)])->sum('total_amount'),
+            'orders_today' => Order::where('created_at', '>=', $today)->count(),
+            'customers_7d' => User::where('role', 'user')->where('created_at', '>=', now()->subDays(7))->count(),
+        ];
+
+        $attention = [
+            'pending_orders' => Order::where('status', 'pending')->count(),
+            'unapproved_reviews' => Review::where('is_approved', false)->count(),
+            'low_stock' => Product::where('is_active', true)->where('track_inventory', true)
+                ->whereColumn('stock', '<=', 'low_stock_threshold')->orderBy('stock')->take(5)->get(['id', 'name', 'stock']),
+        ];
+
+        return view('admin.dashboard', [
+            'summary' => $summary,
+            'attention' => $attention,
+            'recentOrders' => Order::with('user:id,name')->latest()->take(6)->get(),
+            'me' => Auth::user(),
+        ]);
     }
 
     public function adminProducts()

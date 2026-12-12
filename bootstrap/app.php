@@ -31,6 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
             }
 
-            return redirect()->guest(route('login'));
+            return redirect()->guest(route($request->is('admin', 'admin/*') ? 'admin.login' : 'login'));
         });
     })->create();

@@ -27,6 +27,16 @@ class AccountController extends Controller
         return view('auth.login');
     }
 
+    public function showAdminLogin()
+    {
+        $user = Auth::user();
+        if ($user) {
+            return redirect()->route($user->isStaff() ? 'admin.dashboard' : 'account');
+        }
+
+        return view('auth.admin-login');
+    }
+
     public function login(Request $request)
     {
         $data = $request->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:200']);

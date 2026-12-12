@@ -134,7 +134,7 @@ Route::middleware('auth')->group(function () {
 
 // ─── Admin ────────────────────────────────────────────────────────────────────
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::redirect('/login', '/login')->name('login');
+    Route::get('/login', [AccountController::class, 'showAdminLogin'])->name('login');
 
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', [WebController::class, 'adminDashboard'])->name('dashboard');

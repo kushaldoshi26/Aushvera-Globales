@@ -39,7 +39,7 @@ class StoreTest extends TestCase
         }
         $this->get('/product?id=999')->assertNotFound();
         $this->get('/checkout')->assertRedirect('/login');
-        $this->get('/admin')->assertRedirect('/login');
+        $this->get('/admin')->assertRedirect('/admin/login');
     }
 
     public function test_register_login_and_profile(): void
