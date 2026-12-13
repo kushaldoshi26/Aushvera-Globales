@@ -62,8 +62,8 @@ p+p{margin-top:1rem}
 .burger,.drawer{display:none}
 
 /* hero */
-.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:center;color:#fff;background:var(--navy) url(../img/hero.webp) 72% center/cover}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,18,40,.88),rgba(11,18,40,.55) 45%,rgba(11,18,40,0) 75%)}
+.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:center;color:#fff;background:#17151b url(../img/banner-classic.webp) right center/auto 100% no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#17151b 0%,#17151b calc(100% - min(100%,calc(min(78vh,640px)*1.5))),rgba(0,0,0,0) calc(100% - min(100%,calc(min(78vh,640px)*1.5)) + 220px))}
 .hero .wrap{position:relative}
 .hero h1{color:#fff;max-width:14ch}
 .hero p{max-width:40ch;margin:18px 0 30px;opacity:.9}
@@ -223,7 +223,7 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
 }
 @media (max-width:600px){
   .two,.fields{grid-template-columns:1fr}
-  .hero{background-position:76% top;background-size:auto 340px;align-items:flex-start;padding:300px 0 40px;min-height:0}
+  .hero{background-image:url(../img/banner-classic-m.webp);background-position:50% top;background-size:auto 340px;align-items:flex-start;padding:300px 0 40px;min-height:0}
   .hero::before{background:linear-gradient(180deg,rgba(17,29,60,0) 200px,var(--navy) 338px)}
   .hero .btn-line{margin:10px 0 0}
   .line{grid-template-columns:64px 1fr}
@@ -231,13 +231,13 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
   .line .end{grid-column:2;text-align:left}
 }
 /* home banner carousel — seamless full-bleed hero with luxury editorial overlay */
-.banner-carousel{position:relative;background:#0a1929;overflow:hidden}
-.bc-viewport{position:relative;height:clamp(500px,64vh,660px);width:100%;background:#0a1929}
+.banner-carousel{position:relative;background:#17151b;overflow:hidden}
+.bc-viewport{position:relative;height:clamp(500px,64vh,660px);width:100%;background:#17151b}
 .bc-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
 .bc-slide.is-active{opacity:1;visibility:visible}
 .bc-slide a,.bc-slide picture{display:block;width:100%;height:100%}
-.bc-slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 52%}
-.bc-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,21,36,.88) 0%,rgba(8,21,36,.64) 32%,rgba(8,21,36,.16) 58%,rgba(8,21,36,0) 78%);pointer-events:none}
+.bc-slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% 55%}
+.bc-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,21,27,.86) 0%,rgba(23,21,27,.58) 34%,rgba(23,21,27,.10) 60%,rgba(23,21,27,0) 80%);pointer-events:none}
 .bc-dots{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;z-index:3}
 .bc-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;background:rgba(255,255,255,.35);padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:background .2s,transform .2s}
 .bc-dot.is-active{background:var(--gold-light);border-color:var(--gold-light);transform:scale(1.15)}
@@ -393,7 +393,7 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
   .card{border-radius:14px}
   .panel{border-radius:14px}
   /* phone app style hero & banner carousel */
-  .hero{margin:12px 14px 0;border-radius:18px;overflow:hidden;min-height:360px;padding:190px 0 26px;align-items:flex-end;background-position:74% 18%;background-size:cover;box-shadow:0 14px 32px rgba(11,28,45,.18)}
+  .hero{margin:12px 14px 0;border-radius:18px;overflow:hidden;min-height:360px;padding:190px 0 26px;align-items:flex-end;background-image:url(../img/banner-classic-m.webp);background-position:50% 0;background-size:cover;box-shadow:0 14px 32px rgba(11,28,45,.18)}
   .hero::before{background:linear-gradient(180deg,rgba(11,28,45,.08) 0%,rgba(11,28,45,.52) 48%,rgba(11,28,45,.92) 100%)}
   .hero .wrap{width:calc(100% - 32px)}
   .hero .eyebrow{font-size:.66rem;letter-spacing:.2em;margin-bottom:.35rem;color:var(--gold-light)}
