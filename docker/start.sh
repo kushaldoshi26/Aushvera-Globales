@@ -36,7 +36,7 @@ APP_NAME=${APP_NAME:-AUSHVERA}
 APP_ENV=${APP_ENV:-production}
 APP_KEY=${APP_KEY:-}
 APP_DEBUG=${APP_DEBUG:-false}
-APP_URL=${APP_URL:-https://thaaaaaaushvera.onrender.com}
+APP_URL=${APP_URL:-https://aushvera-globales.onrender.com}
 
 LOG_CHANNEL=stderr
 LOG_LEVEL=error
@@ -64,10 +64,10 @@ QUEUE_CONNECTION=sync
 # Social Login Support
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
 GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
-GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://thaaaaaaushvera.onrender.com/auth/google/callback}
+GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://aushvera-globales.onrender.com/auth/google/callback}
 FACEBOOK_CLIENT_ID=${FACEBOOK_CLIENT_ID:-}
 FACEBOOK_CLIENT_SECRET=${FACEBOOK_CLIENT_SECRET:-}
-FACEBOOK_REDIRECT_URI=${FACEBOOK_REDIRECT_URI:-https://thaaaaaaushvera.onrender.com/auth/facebook/callback}
+FACEBOOK_REDIRECT_URI=${FACEBOOK_REDIRECT_URI:-https://aushvera-globales.onrender.com/auth/facebook/callback}
 
 # Payment Support
 RAZORPAY_KEY=${RAZORPAY_KEY:-}
@@ -76,6 +76,9 @@ RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-}
 
 # Chatbot / AI
 GEMINI_API_KEY=${GEMINI_API_KEY:-}
+AI_ENABLED=${AI_ENABLED:-false}
+ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+AI_MODEL=${AI_MODEL:-claude-haiku-5-5}
 
 # Mail — use env vars from Render; default to log if not configured
 MAIL_MAILER=${MAIL_MAILER:-log}
@@ -130,6 +133,10 @@ php artisan db:seed --class=SuperAdminSeeder --force 2>&1 || echo "Seeder note: 
 # ─── Seed sample products ─────────────────────────────────────────────────
 echo "Seeding sample products..."
 php artisan db:seed --class=ProductSeeder --force 2>&1 || echo "Seeder note: products may already exist"
+
+# ─── Seed default banner, event & blog (only if tables are empty) ─────────
+echo "Seeding default banner, event & blog..."
+php artisan db:seed --class=DefaultContentSeeder --force 2>&1 || echo "Seeder note: default content may already exist"
 
 # ─── Cache for performance ───────────────────────────────────────────────────
 echo "Clearing old caches..."
