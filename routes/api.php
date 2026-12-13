@@ -19,6 +19,8 @@ use App\Http\Controllers\InventoryController;
 Route::post('/assistant', [\App\Http\Controllers\AssistantController::class, 'ask'])->middleware(['web', 'throttle:12,1']);
 Route::middleware(['web', 'auth:web', 'admin', 'throttle:20,1'])->group(function () {
     Route::post('/admin/assistant/draft', [\App\Http\Controllers\AssistantController::class, 'draft']);
+    Route::post('/admin/ai/insights', [\App\Http\Controllers\AiStudioController::class, 'insights']);
+    Route::post('/admin/ai/image', [\App\Http\Controllers\AiStudioController::class, 'generateImage']);
 });
 
 // Public banner routes
