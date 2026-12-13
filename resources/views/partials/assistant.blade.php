@@ -4,6 +4,12 @@
 <section class="chat-box" id="chatBox" hidden aria-label="Shop assistant">
     <header><strong>Ask AUSHVERA</strong><button type="button" id="chatClose" aria-label="Close chat">×</button></header>
     <div class="chat-log" id="chatLog" aria-live="polite"><p class="bot">Namaste! Products, shipping ya payment ke baare mein poochiye. I can't see your orders or give medical advice.</p></div>
+    <div id="chatChips" style="display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px;">
+        <button type="button" data-q="Show all products and prices" style="font:500 .74rem var(--sans);padding:5px 10px;border-radius:999px;border:1px solid #d9d1c0;background:#faf7f1;color:#0b1c2d;cursor:pointer;">Prices</button>
+        <button type="button" data-q="How to use Ashvattha Classic?" style="font:500 .74rem var(--sans);padding:5px 10px;border-radius:999px;border:1px solid #d9d1c0;background:#faf7f1;color:#0b1c2d;cursor:pointer;">How to use?</button>
+        <button type="button" data-q="Shipping and COD details" style="font:500 .74rem var(--sans);padding:5px 10px;border-radius:999px;border:1px solid #d9d1c0;background:#faf7f1;color:#0b1c2d;cursor:pointer;">Shipping &amp; COD</button>
+        <button type="button" data-q="Latest events and blogs" style="font:500 .74rem var(--sans);padding:5px 10px;border-radius:999px;border:1px solid #d9d1c0;background:#faf7f1;color:#0b1c2d;cursor:pointer;">Events</button>
+    </div>
     <form id="chatForm" autocomplete="off"><input id="chatInput" maxlength="500" placeholder="Type your question…" aria-label="Your question" required><button type="submit">Send</button></form>
 </section>
 <script>
@@ -14,6 +20,10 @@
     const toggle = open => { box.hidden = !open; fab.setAttribute('aria-expanded', open); if (open) input.focus(); };
     fab.addEventListener('click', () => toggle(box.hidden));
     document.getElementById('chatClose').addEventListener('click', () => toggle(false));
+    document.getElementById('chatChips')?.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-q]'); if (!btn) return;
+        input.value = btn.dataset.q; form.requestSubmit();
+    });
     const add = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight; return p; };
     form.addEventListener('submit', async e => {
         e.preventDefault();

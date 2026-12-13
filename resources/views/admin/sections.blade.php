@@ -10,7 +10,7 @@
     <strong>AI draft helper</strong>
     <p class="text-muted text-sm" style="margin:4px 0 10px;">Describe what you need; you get a draft to copy and edit. Nothing is saved, published or sent.</p>
     <div class="grid-2">
-        <div class="admin-form-group"><label>Draft type</label><select id="aiTask" class="admin-input"><option value="banner">Banner text</option><option value="product">Product description</option><option value="email">Customer email</option></select></div>
+        <div class="admin-form-group"><label>Draft type</label><select id="aiTask" class="admin-input"><option value="banner">Banner text</option><option value="product">Product description</option><option value="instagram">Instagram caption</option><option value="blog">Blog post</option><option value="event">Event announcement</option><option value="email">Customer email</option></select></div>
         <div class="admin-form-group"><label>What is it about?</label><input id="aiInput" class="admin-input" maxlength="1500" placeholder="e.g. winter ritual offer for Ashvattha Classic"></div>
     </div>
     <button type="button" class="btn btn-outline" id="aiGo">Write draft</button>

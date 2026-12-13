@@ -14,9 +14,31 @@ use Illuminate\Support\Facades\Log;
  */
 class Assistant
 {
+    public function provider(): string
+    {
+        $pref = strtolower((string) config('services.assistant.provider', 'auto'));
+        $hasGemini = filled(config('services.assistant.gemini_key'));
+        $hasClaude = filled(config('services.assistant.key'));
+
+        if ($pref === 'gemini' && $hasGemini) {
+            return 'gemini';
+        }
+        if ($pref === 'claude' && $hasClaude) {
+            return 'claude';
+        }
+        if ($hasGemini) {
+            return 'gemini';
+        }
+        if ((bool) config('services.assistant.enabled') && $hasClaude) {
+            return 'claude';
+        }
+
+        return 'template';
+    }
+
     public function enabled(): bool
     {
-        return (bool) config('services.assistant.enabled') && filled(config('services.assistant.key'));
+        return $this->provider() !== 'template';
     }
 
     /** Answer a shop visitor. $history is a short list of ['role' => user|assistant, 'text' => ...]. */
@@ -59,6 +81,9 @@ class Assistant
             'product' => 'Write a product description of 60-90 words for the product below. Calm, premium, factual. No medical claims, no cure or treatment language.',
             'banner' => 'Write a home page banner: a subtitle of up to 5 words, a title of up to 8 words, a description of up to 25 words and a button label of up to 3 words, each on its own line prefixed by Subtitle:, Title:, Description:, Button:.',
             'email' => 'Write a short customer email (subject line first, then body of up to 120 words) for the topic below. No unverifiable claims and no invented discounts.',
+            'instagram' => 'Write a refined Instagram caption (hook line, 2 short calm paragraphs, subtle CTA, and 5-8 relevant hashtags) for the topic below. No medical claims.',
+            'blog' => 'Write a short wellness journal blog draft (title, 1-line summary, and 2-3 calm paragraphs of 120-160 words) for the topic below. No medical claims.',
+            'event' => 'Write an event announcement draft (title, 1-line summary, and short details paragraph covering what guests can expect) for the topic below.',
         ][$task];
 
         $system = "You draft marketing copy for AUSHVERA, a premium Ayurvedic wellness brand with a calm, refined voice. "
@@ -96,6 +121,52 @@ class Assistant
     }
 
     private function call(string $system, array $messages, int $maxTokens): ?string
+    {
+        $provider = $this->provider();
+        if ($provider === 'gemini') {
+            return $this->callGemini($system, $messages, $maxTokens);
+        }
+        if ($provider === 'claude') {
+            return $this->callClaude($system, $messages, $maxTokens);
+        }
+
+        return null;
+    }
+
+    private function callGemini(string $system, array $messages, int $maxTokens): ?string
+    {
+        try {
+            $key = (string) config('services.assistant.gemini_key');
+            $model = (string) config('services.assistant.gemini_model', 'gemini-2.0-flash');
+            $contents = array_map(fn ($m) => [
+                'role' => $m['role'] === 'assistant' ? 'model' : 'user',
+                'parts' => [['text' => (string) $m['content']]],
+            ], $messages);
+
+            $res = Http::timeout(20)->post(
+                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=".urlencode($key),
+                [
+                    'systemInstruction' => ['parts' => [['text' => $system]]],
+                    'contents' => $contents,
+                    'generationConfig' => ['maxOutputTokens' => $maxTokens, 'temperature' => 0.6],
+                ]
+            );
+            if (!$res->successful()) {
+                Log::warning('gemini call failed', ['status' => $res->status()]);
+
+                return null;
+            }
+            $text = collect($res->json('candidates.0.content.parts', []))->pluck('text')->implode("\n");
+
+            return trim($text) !== '' ? trim($text) : null;
+        } catch (\Throwable $e) {
+            Log::warning('gemini call error', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    private function callClaude(string $system, array $messages, int $maxTokens): ?string
     {
         try {
             $res = Http::withHeaders([
@@ -141,6 +212,18 @@ class Assistant
                 ."We are pleased to share {$topic} from the Aushvera house. Rooted in timeless botanical tradition and crafted with quiet discipline, each formulation is made for modern daily rituals.\n\n"
                 ."Explore the collection at our store, with free shipping across India and cash on delivery available.\n\n"
                 ."Warm regards,\nTeam Aushvera",
+            'instagram' => "{$title} — Rooted in ancient wisdom, refined for today.\n\n"
+                ."Slow down, steep mindfully, and embrace a calmer daily wellness ritual with Aushvera.\n\n"
+                ."Explore the collection via the link in bio.\n\n"
+                ."#Aushvera #Ashvattha #BotanicalWellness #DailyRitual #AyurvedaInspired #MindfulLiving",
+            'blog' => "Title: {$title}\n"
+                ."Summary: Thoughts on bringing calm, intentional botanical habits into modern life.\n\n"
+                ."In a world that moves quickly, small daily rituals invite us to pause. Rooted in time-tested botanical wisdom, Aushvera focuses on restraint, purity, and clarity — offering a refined way to reconnect with everyday balance.\n\n"
+                ."Start simply: warm water, a quiet breath, and a mindful moment for yourself.\n\n"
+                ."Note: Botanical wellness content, not medical advice.",
+            'event' => "Title: {$title}\n"
+                ."Summary: Join the Aushvera team for a guided botanical wellness experience.\n\n"
+                ."Guests are invited to explore Ashvattha™ Classic up close, learn about our sourcing philosophy, and enjoy a calm guided tasting session. Reach out through our Contact page for timings and details.",
         };
     }
 

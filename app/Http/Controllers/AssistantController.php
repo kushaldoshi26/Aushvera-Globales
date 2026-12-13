@@ -22,20 +22,26 @@ class AssistantController extends Controller
     public function draft(Request $request, Assistant $assistant)
     {
         $data = $request->validate([
-            'task' => 'required|in:product,banner,email',
+            'task' => 'required|in:product,banner,email,instagram,blog,event',
             'input' => 'required|string|max:1500',
         ]);
-        $isLiveAi = $assistant->enabled();
+        $provider = $assistant->provider();
+        $isLiveAi = $provider !== 'template';
         $text = $isLiveAi
             ? ($assistant->draft($data['task'], $data['input']) ?? $assistant->fallbackDraft($data['task'], $data['input']))
             : $assistant->fallbackDraft($data['task'], $data['input']);
 
+        $engineNote = match ($provider) {
+            'gemini' => 'Generated with Google Gemini (free tier). Draft only — nothing has been saved.',
+            'claude' => 'Generated with Claude AI. Draft only — nothing has been saved.',
+            default => 'Built-in smart draft (add free GEMINI_API_KEY in Render/local .env for full AI). Nothing has been saved.',
+        };
+
         return response()->json([
             'draft' => $text,
             'mode' => $isLiveAi ? 'ai' : 'template',
-            'note' => $isLiveAi
-                ? 'Draft only. Nothing has been saved, published or sent.'
-                : 'Built-in smart draft (set AI_ENABLED=true and ANTHROPIC_API_KEY in .env for full Claude AI). Nothing has been saved.',
+            'provider' => $provider,
+            'note' => $engineNote,
         ]);
     }
 }

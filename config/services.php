@@ -36,10 +36,14 @@ return [
     ],
 
     'assistant' => [
-        // Off until a key is added on purpose. Drafts are never published or sent automatically.
+        // Auto-uses Gemini (free tier) when GEMINI_API_KEY is set, else Claude when ANTHROPIC_API_KEY is set,
+        // else smart built-in fallback. Drafts are never published or sent automatically.
         'enabled' => (bool) env('AI_ENABLED', false),
+        'provider' => env('AI_PROVIDER', 'auto'),
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('AI_MODEL', 'claude-haiku-5-5'),
+        'gemini_key' => env('GEMINI_API_KEY'),
+        'gemini_model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
     ],
 
     'razorpay' => [
